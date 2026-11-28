@@ -59,7 +59,6 @@
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
-
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbz15IiDiCaoDdn8dPjVLCGCrRcKH90ogQExCRSA7c9fVeErlZPXIvgjiNN7pjuOBXyN/exec";
     const KELAS_AKTIF = "6";
@@ -210,7 +209,7 @@
         </span>
         <select id="filterPaketSelect" onchange="saatFilterMapelBerubah()"
           class="px-3 py-2 border-2 border-rose-200 rounded-xl font-bold text-sm text-[#881337] bg-rose-50/50 focus:outline-none"></select>
-        <button onclick="muatDataDashboard(false)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+        <button onclick="muatDataDashboard(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
           <i class="fa-solid fa-rotate mr-1"></i> Refresh
         </button>
       </div>
@@ -517,18 +516,27 @@
       }
     });
 
-    async function callGas(payload, maxRetries = 3) {
+    async function callGas(payload, maxRetries = 4) {
       let lastErr = null;
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
         try {
           const res = await fetch(getGasUrl(), {
-            method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ ...authCreds, ...payload })
           });
-          return await res.json();
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data && data.status === "error" && /Server Error|lock/i.test(String(data.message || ""))) {
+            throw new Error(data.message);
+          }
+          return data;
         } catch (err) {
           lastErr = err;
-          if (attempt < maxRetries) await new Promise(r => setTimeout(r, 500 + Math.floor(Math.random() * 800)));
+          if (attempt < maxRetries) {
+            const jeda = attempt * 800 + Math.floor(Math.random() * 800);
+            await new Promise(r => setTimeout(r, jeda));
+          }
         }
       }
       throw lastErr;
@@ -1137,9 +1145,13 @@
 
     async function hapusHasilSiswa(sheetRow, nama) {
       if (!confirm(`Hapus hasil ujian atas nama ${nama}? (Siswa dapat mengerjakan ulang setelah dihapus)`)) return;
-      const res = await callGas({ action: "hapusHasilSiswa", rowIndex: sheetRow });
-      alert(res.message);
-      if (res.status === "success") muatDataDashboard(true);
+      try {
+        const res = await callGas({ action: "hapusHasilSiswa", rowIndex: sheetRow }, 1);
+        alert(res.message);
+        if (res.status === "success") muatDataDashboard(true);
+      } catch (err) {
+        alert("Gagal menghapus, koneksi bermasalah. Tekan Refresh untuk memeriksa apakah data sudah terhapus, lalu coba lagi bila perlu.");
+      }
     }
 
     function renderPanelKoreksiIsian(m) {
@@ -2104,7 +2116,7 @@
       const meta = (dashboardState.daftarPaketMeta || []).find(item => item.paket === paket);
       const namaMapel = (meta && meta.mapel) ? meta.mapel : paket;
       const sesiObj = (dashboardState.semuaSesi || []).find(s => s.paket === paket);
-      const namaGuruPengampu = (sesiObj && sesiObj.guruPengampu) ? sesiObj.guruPengampu : (currentUser ? currentUser.nama : "Amir Salim, S.Si");
+      const namaGuruPengampu = (sesiObj && sesiObj.guruPengampu) ? sesiObj.guruPengampu : (DEFAULT_PENGAMPU_MAPEL[namaMapel] || (currentUser ? currentUser.nama : "Amir Salim, S.Si"));
 
       const r1 = ws.addRow([`ANALISIS HASIL UJIAN ONLINE — ${PROFIL_SEKOLAH.namaSekolah}`]);
       r1.font = { bold: true, size: 13 };
