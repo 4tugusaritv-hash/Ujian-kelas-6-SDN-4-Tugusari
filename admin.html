@@ -71,35 +71,41 @@
     };
 
     const SEMUA_MAPEL_LIST = [
-      "Matematika",
-      "Bahasa Indonesia",
-      "IPAS",
+      "Pendidikan Agama & Budi Pekerti",
       "Pendidikan Pancasila",
+      "Bahasa Indonesia",
+      "Matematika",
+      "IPAS",
       "Seni Budaya",
       "PJOK",
       "Bahasa Inggris",
+      "Bahasa Lampung",
       "Koding & Kecerdasan Artifisial"
     ];
 
     const KODE_MAPEL_SINGKAT = {
-      "Matematika": "MTK",
-      "Bahasa Indonesia": "BINDO",
-      "IPAS": "IPAS",
+      "Pendidikan Agama & Budi Pekerti": "PABP",
       "Pendidikan Pancasila": "PP",
+      "Bahasa Indonesia": "BINDO",
+      "Matematika": "MTK",
+      "IPAS": "IPAS",
       "Seni Budaya": "SBDP",
       "PJOK": "PJOK",
       "Bahasa Inggris": "BIG",
+      "Bahasa Lampung": "BLPG",
       "Koding & Kecerdasan Artifisial": "KKA"
     };
 
     const DEFAULT_PENGAMPU_MAPEL = {
-      "Matematika": "Amir Salim, S.Si",
-      "Bahasa Indonesia": "Wali Kelas 6",
-      "IPAS": "Wali Kelas 6",
+      "Pendidikan Agama & Budi Pekerti": "Guru Mapel Agama",
       "Pendidikan Pancasila": "Wali Kelas 6",
+      "Bahasa Indonesia": "Wali Kelas 6",
+      "Matematika": "Amir Salim, S.Si",
+      "IPAS": "Wali Kelas 6",
       "Seni Budaya": "Guru Mapel Kelas 6",
       "PJOK": "Guru PJOK Kelas 6",
       "Bahasa Inggris": "Guru Mapel Kelas 6",
+      "Bahasa Lampung": "Guru Muatan Lokal",
       "Koding & Kecerdasan Artifisial": "Amir Salim, S.Si"
     };
 
@@ -109,8 +115,45 @@
     }
 
     function buatKodePaket(mapel) {
-      const kode = KODE_MAPEL_SINGKAT[mapel] || String(mapel || "MAPEL").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 5);
+      const cleanMapel = String(mapel || "").trim();
+      const kode = KODE_MAPEL_SINGKAT[cleanMapel] || cleanMapel.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 5) || "MAPEL";
       return `${kode}_${KELAS_AKTIF}`;
+    }
+
+    function parseMapelAmpu(raw) {
+      if (Array.isArray(raw)) {
+        return raw.map(x => String(x || "").trim()).filter(Boolean);
+      }
+      if (typeof raw === "string" && raw.trim()) {
+        return raw.split(/[,;|\n]+/).map(x => x.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function getDaftarMapelLengkap() {
+      const hasil = [];
+      const seen = new Set();
+      const tambah = (m) => {
+        const nama = String(m || "").trim();
+        if (!nama) return;
+        const key = nama.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          hasil.push(nama);
+        }
+      };
+
+      SEMUA_MAPEL_LIST.forEach(tambah);
+      if (currentUser && currentUser.role !== "ADMIN") {
+        parseMapelAmpu(currentUser.mapelAmpu).forEach(tambah);
+      }
+      (dashboardState.daftarPaketMeta || []).forEach(item => {
+        if (item && item.mapel) tambah(item.mapel);
+      });
+      (dashboardState.semuaSesi || []).forEach(s => {
+        if (s && s.mapel && String(s.kelas || KELAS_AKTIF) === KELAS_AKTIF) tambah(s.mapel);
+      });
+      return hasil;
     }
   </script>
 
@@ -500,7 +543,7 @@
           return;
         }
         authCreds = { username, password };
-        currentUser = res.user;
+        currentUser = { ...res.user, mapelAmpu: parseMapelAmpu(res.user && res.user.mapelAmpu) };
         document.getElementById("headerGuruInfo").textContent = `${currentUser.nama} (${currentUser.jabatan})`;
         if (currentUser.role === "ADMIN") document.getElementById("btn-tabAdminGlobal").classList.remove("hidden");
 
@@ -509,6 +552,7 @@
         document.getElementById("adminDashboard").classList.remove("hidden");
         document.getElementById("adminNavControls").classList.remove("hidden");
         await muatDataDashboard(false);
+        siapkanDropdownUploadGuru();
         updateKodePaketOtomatis();
       } catch (err) {
         alert("Gagal terhubung ke server Apps Script. Periksa koneksi internet Anda.");
@@ -549,26 +593,44 @@
         if (!btn.classList.contains("hidden")) btn.className = "tab-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100";
       });
       document.getElementById("btn-" + tabId).className = "tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-[#881337] text-white";
-      if (tabId === "tabUploadWord") updateKodePaketOtomatis();
+      if (tabId === "tabUploadWord") {
+        siapkanDropdownUploadGuru();
+        updateKodePaketOtomatis();
+      }
     }
 
     function getAllowedMapel() {
-      return currentUser.role === "ADMIN" ? SEMUA_MAPEL_LIST : currentUser.mapelAmpu;
+      if (!currentUser) return SEMUA_MAPEL_LIST;
+      if (currentUser.role === "ADMIN") return getDaftarMapelLengkap();
+      const ampu = parseMapelAmpu(currentUser.mapelAmpu);
+      return ampu.length > 0 ? ampu : getDaftarMapelLengkap();
     }
 
     function siapkanDropdownUploadGuru() {
       const selMapel = document.getElementById("uploadSelectMapel");
-      selMapel.innerHTML = getAllowedMapel().map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+      const currentVal = selMapel.value;
+      const list = getAllowedMapel();
+      selMapel.innerHTML = list.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+      if (currentVal && list.some(m => m.toLowerCase() === currentVal.toLowerCase())) {
+        const match = list.find(m => m.toLowerCase() === currentVal.toLowerCase());
+        selMapel.value = match;
+      }
       updateKodePaketOtomatis();
     }
 
     function saatFilterMapelBerubah() {
       const pk = document.getElementById("filterPaketSelect").value;
       const meta = (dashboardState.daftarPaketMeta || []).find(item => item.paket === pk);
-      if (meta && meta.mapel) {
+      const sesi = (dashboardState.semuaSesi || []).find(item => item.paket === pk);
+      const namaMapel = (meta && meta.mapel) || (sesi && sesi.mapel) || "";
+      if (namaMapel) {
         const selUploadM = document.getElementById("uploadSelectMapel");
-        if (Array.from(selUploadM.options).some(o => o.value === meta.mapel)) selUploadM.value = meta.mapel;
-        updateKodePaketOtomatis();
+        const list = getAllowedMapel();
+        const match = list.find(m => m.toLowerCase() === String(namaMapel).trim().toLowerCase());
+        if (match) {
+          selUploadM.value = match;
+          updateKodePaketOtomatis();
+        }
       }
       muatDataDashboard(false);
     }
@@ -855,12 +917,13 @@
         if (canSkipSoal) res.bankSoal = prevBankSoal;
         dashboardState = res;
 
-        const defaultMapelPertama = getAllowedMapel()[0] || "Matematika";
+        const defaultMapelPertama = getAllowedMapel()[0] || "Pendidikan Agama & Budi Pekerti";
         const defaultPaketKelas6 = buatKodePaket(defaultMapelPertama);
         const paketAktif = (paketDipilih && paketDipilih.endsWith(`_${KELAS_AKTIF}`)) ? paketDipilih : defaultPaketKelas6;
         perbaruiDropdownFilterPaket(paketAktif);
         lastLoadedPaket = document.getElementById("filterPaketSelect").value || paketAktif;
 
+        siapkanDropdownUploadGuru();
         isiTabelSesiGuru();
         if (currentUser.role === "ADMIN") isiPanelAdminGlobal();
         renderSemuaAnalisis();
@@ -885,7 +948,9 @@
     function guruBolehEditSesi(kelas, mapel) {
       if (String(kelas || KELAS_AKTIF) !== KELAS_AKTIF) return false;
       if (currentUser.role === "ADMIN") return true;
-      return currentUser.mapelAmpu.some(m => m.toLowerCase() === String(mapel).trim().toLowerCase());
+      const ampu = parseMapelAmpu(currentUser.mapelAmpu);
+      if (ampu.length === 0) return true;
+      return ampu.some(m => m.toLowerCase() === String(mapel).trim().toLowerCase());
     }
 
     function isiTabelSesiGuru() {
@@ -905,11 +970,13 @@
       const defS = (data && data.status) || "NONAKTIF";
       const defGuru = (data && data.guruPengampu) || DEFAULT_PENGAMPU_MAPEL[defM] || currentUser.nama;
 
+      const optionsMapel = allowedM.includes(defM) ? allowedM : [defM, ...allowedM];
+
       const tr = document.createElement("tr");
       tr.dataset.guru = defGuru;
       tr.innerHTML = `
         <td class="p-2"><span class="px-2.5 py-1 rounded-lg bg-rose-100 text-[#881337] font-extrabold">Kelas 6</span></td>
-        <td class="p-2"><select class="sesi-mapel px-2 py-1.5 border rounded-lg font-bold bg-white">${allowedM.map(m => `<option value="${escapeHtml(m)}" ${m === defM ? "selected" : ""}>${escapeHtml(m)}</option>`).join("")}</select></td>
+        <td class="p-2"><select class="sesi-mapel px-2 py-1.5 border rounded-lg font-bold bg-white">${optionsMapel.map(m => `<option value="${escapeHtml(m)}" ${m === defM ? "selected" : ""}>${escapeHtml(m)}</option>`).join("")}</select></td>
         <td class="p-2"><input type="text" value="${escapeHtml(defP)}" readonly class="sesi-paket w-24 px-2 py-1.5 border rounded-lg font-mono font-bold bg-slate-100 text-slate-700" /></td>
         <td class="p-2"><input type="text" value="${escapeHtml(defT)}" class="sesi-token w-28 px-2 py-1.5 border rounded-lg font-mono font-bold uppercase" /></td>
         <td class="p-2"><select class="sesi-status px-2 py-1.5 border rounded-lg font-bold ${defS === "AKTIF" ? "bg-emerald-50 text-emerald-700" : "bg-white"}"><option value="AKTIF" ${defS === "AKTIF" ? "selected" : ""}>AKTIF</option><option value="NONAKTIF" ${defS === "NONAKTIF" ? "selected" : ""}>NONAKTIF</option></select></td>
@@ -959,6 +1026,7 @@
 
     function tambahBarisAkunGuru(g = {}) {
       const tbody = document.getElementById("tbodyDataGuru");
+      const mapelText = Array.isArray(g.mapelAmpu) ? g.mapelAmpu.join(", ") : (g.mapelAmpu || "");
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td class="p-1.5"><input type="text" value="${escapeHtml(g.username || "")}" class="g-user w-24 px-2 py-1 border rounded font-mono" /></td>
@@ -966,7 +1034,7 @@
         <td class="p-1.5"><input type="text" value="${escapeHtml(g.nama || "")}" class="g-nama w-48 px-2 py-1 border rounded font-bold" /></td>
         <td class="p-1.5"><input type="text" value="${escapeHtml(g.jabatan || "Guru Kelas")}" class="g-jab w-36 px-2 py-1 border rounded" /></td>
         <td class="p-1.5"><input type="text" value="${escapeHtml(g.kelasAmpu || KELAS_AKTIF)}" class="g-kelas w-14 px-2 py-1 border rounded" /></td>
-        <td class="p-1.5"><input type="text" value="${escapeHtml(g.mapelAmpu || "")}" class="g-mapel w-64 px-2 py-1 border rounded" /></td>
+        <td class="p-1.5"><input type="text" value="${escapeHtml(mapelText)}" class="g-mapel w-64 px-2 py-1 border rounded" /></td>
         <td class="p-1.5"><select class="g-role px-2 py-1 border rounded font-bold bg-white"><option value="GURU" ${(g.role || "GURU") === "GURU" ? "selected" : ""}>GURU</option><option value="ADMIN" ${g.role === "ADMIN" ? "selected" : ""}>ADMIN</option></select></td>
       `;
       tbody.appendChild(tr);
