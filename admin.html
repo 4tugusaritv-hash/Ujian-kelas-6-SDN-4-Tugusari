@@ -71,43 +71,74 @@
     };
 
     const SEMUA_MAPEL_LIST = [
-      "Pendidikan Agama & Budi Pekerti",
       "Pendidikan Pancasila",
       "Bahasa Indonesia",
       "Matematika",
       "IPAS",
-      "Seni Budaya",
+      "Seni dan Budaya",
+      "Bahasa Lampung",
+      "Pendidikan Agama Islam",
       "PJOK",
       "Bahasa Inggris",
-      "Bahasa Lampung",
-      "Koding & Kecerdasan Artifisial"
+      "Pendidikan Anti Korupsi",
+      "Koding dan Kecerdasan Artifisial"
     ];
 
     const KODE_MAPEL_SINGKAT = {
-      "Pendidikan Agama & Budi Pekerti": "PABP",
       "Pendidikan Pancasila": "PP",
       "Bahasa Indonesia": "BINDO",
       "Matematika": "MTK",
       "IPAS": "IPAS",
-      "Seni Budaya": "SBDP",
+      "Seni dan Budaya": "SBDP",
+      "Bahasa Lampung": "BLPG",
+      "Pendidikan Agama Islam": "PAI",
       "PJOK": "PJOK",
       "Bahasa Inggris": "BIG",
-      "Bahasa Lampung": "BLPG",
-      "Koding & Kecerdasan Artifisial": "KKA"
+      "Pendidikan Anti Korupsi": "PAK",
+      "Koding dan Kecerdasan Artifisial": "KKA"
     };
 
     const DEFAULT_PENGAMPU_MAPEL = {
-      "Pendidikan Agama & Budi Pekerti": "Guru Mapel Agama",
       "Pendidikan Pancasila": "Wali Kelas 6",
       "Bahasa Indonesia": "Wali Kelas 6",
       "Matematika": "Amir Salim, S.Si",
       "IPAS": "Wali Kelas 6",
-      "Seni Budaya": "Guru Mapel Kelas 6",
-      "PJOK": "Guru PJOK Kelas 6",
-      "Bahasa Inggris": "Guru Mapel Kelas 6",
-      "Bahasa Lampung": "Guru Muatan Lokal",
-      "Koding & Kecerdasan Artifisial": "Amir Salim, S.Si"
+      "Seni dan Budaya": "Wali Kelas 6",
+      "Bahasa Lampung": "Wali Kelas 6",
+      "Pendidikan Agama Islam": "Guru Mapel PAI",
+      "PJOK": "Guru Mapel PJOK",
+      "Bahasa Inggris": "Guru Mapel Bahasa Inggris",
+      "Pendidikan Anti Korupsi": "Guru Mapel PAK",
+      "Koding dan Kecerdasan Artifisial": "Amir Salim, S.Si"
     };
+
+    function normalisasiNamaMapel(nama) {
+      const raw = String(nama || "").trim();
+      if (!raw) return "";
+      const key = raw.toLowerCase().replace(/\s+/g, " ");
+      const aliasMap = {
+        "pabp": "Pendidikan Agama Islam",
+        "pendidikan agama islam": "Pendidikan Agama Islam",
+        "pendidikan agama & budi pekerti": "Pendidikan Agama Islam",
+        "pendidikan agama dan budi pekerti": "Pendidikan Agama Islam",
+        "seni budaya": "Seni dan Budaya",
+        "seni dan budaya": "Seni dan Budaya",
+        "sbdp": "Seni dan Budaya",
+        "pendidikan anti korupsi": "Pendidikan Anti Korupsi",
+        "anti korupsi": "Pendidikan Anti Korupsi",
+        "koding & kecerdasan artifisial": "Koding dan Kecerdasan Artifisial",
+        "koding dan kecerdasan artifisial": "Koding dan Kecerdasan Artifisial",
+        "kka": "Koding dan Kecerdasan Artifisial",
+        "bahasa lampung": "Bahasa Lampung",
+        "pendidikan pancasila": "Pendidikan Pancasila",
+        "bahasa indonesia": "Bahasa Indonesia",
+        "matematika": "Matematika",
+        "ipas": "IPAS",
+        "pjok": "PJOK",
+        "bahasa inggris": "Bahasa Inggris"
+      };
+      return aliasMap[key] || raw;
+    }
 
     function getGasUrl() {
       const inp = document.getElementById("inputGasUrl");
@@ -115,17 +146,17 @@
     }
 
     function buatKodePaket(mapel) {
-      const cleanMapel = String(mapel || "").trim();
-      const kode = KODE_MAPEL_SINGKAT[cleanMapel] || cleanMapel.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 5) || "MAPEL";
+      const canonical = normalisasiNamaMapel(mapel);
+      const kode = KODE_MAPEL_SINGKAT[canonical] || canonical.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 5) || "MAPEL";
       return `${kode}_${KELAS_AKTIF}`;
     }
 
     function parseMapelAmpu(raw) {
       if (Array.isArray(raw)) {
-        return raw.map(x => String(x || "").trim()).filter(Boolean);
+        return raw.map(x => normalisasiNamaMapel(x)).filter(Boolean);
       }
       if (typeof raw === "string" && raw.trim()) {
-        return raw.split(/[,;|\n]+/).map(x => x.trim()).filter(Boolean);
+        return raw.split(/[,;|\n]+/).map(x => normalisasiNamaMapel(x)).filter(Boolean);
       }
       return [];
     }
@@ -134,7 +165,7 @@
       const hasil = [];
       const seen = new Set();
       const tambah = (m) => {
-        const nama = String(m || "").trim();
+        const nama = normalisasiNamaMapel(m);
         if (!nama) return;
         const key = nama.toLowerCase();
         if (!seen.has(key)) {
@@ -608,7 +639,7 @@
 
     function siapkanDropdownUploadGuru() {
       const selMapel = document.getElementById("uploadSelectMapel");
-      const currentVal = selMapel.value;
+      const currentVal = normalisasiNamaMapel(selMapel.value);
       const list = getAllowedMapel();
       selMapel.innerHTML = list.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
       if (currentVal && list.some(m => m.toLowerCase() === currentVal.toLowerCase())) {
@@ -622,11 +653,11 @@
       const pk = document.getElementById("filterPaketSelect").value;
       const meta = (dashboardState.daftarPaketMeta || []).find(item => item.paket === pk);
       const sesi = (dashboardState.semuaSesi || []).find(item => item.paket === pk);
-      const namaMapel = (meta && meta.mapel) || (sesi && sesi.mapel) || "";
+      const namaMapel = normalisasiNamaMapel((meta && meta.mapel) || (sesi && sesi.mapel) || "");
       if (namaMapel) {
         const selUploadM = document.getElementById("uploadSelectMapel");
         const list = getAllowedMapel();
-        const match = list.find(m => m.toLowerCase() === String(namaMapel).trim().toLowerCase());
+        const match = list.find(m => m.toLowerCase() === namaMapel.toLowerCase());
         if (match) {
           selUploadM.value = match;
           updateKodePaketOtomatis();
@@ -636,7 +667,7 @@
     }
 
     function updateKodePaketOtomatis() {
-      const mapel = document.getElementById("uploadSelectMapel").value;
+      const mapel = normalisasiNamaMapel(document.getElementById("uploadSelectMapel").value);
       const pk = buatKodePaket(mapel);
       document.getElementById("uploadPaketNama").value = pk;
       const meta = (dashboardState.daftarPaketMeta || []).find(item => item.paket === pk);
@@ -667,7 +698,7 @@
 
     async function simpanBobotMapelSaja() {
       const btn = document.getElementById("btnSimpanBobotSaja");
-      const mapel = document.getElementById("uploadSelectMapel").value;
+      const mapel = normalisasiNamaMapel(document.getElementById("uploadSelectMapel").value);
       const paket = document.getElementById("uploadPaketNama").value;
       const bobotPG = Number(document.getElementById("inputBobotPG").value) || 0;
       const bobotIsian = Number(document.getElementById("inputBobotIsian").value) || 0;
@@ -917,7 +948,7 @@
         if (canSkipSoal) res.bankSoal = prevBankSoal;
         dashboardState = res;
 
-        const defaultMapelPertama = getAllowedMapel()[0] || "Pendidikan Agama & Budi Pekerti";
+        const defaultMapelPertama = getAllowedMapel()[0] || "Pendidikan Pancasila";
         const defaultPaketKelas6 = buatKodePaket(defaultMapelPertama);
         const paketAktif = (paketDipilih && paketDipilih.endsWith(`_${KELAS_AKTIF}`)) ? paketDipilih : defaultPaketKelas6;
         perbaruiDropdownFilterPaket(paketAktif);
@@ -936,7 +967,10 @@
       const sel = document.getElementById("filterPaketSelect");
       const metaList = (dashboardState.daftarPaketMeta || []).filter(item => String(item.kelas || "") === KELAS_AKTIF || String(item.paket || "").endsWith(`_${KELAS_AKTIF}`));
       const opsiMap = new Map();
-      metaList.forEach(item => opsiMap.set(item.paket, `${item.mapel || item.paket} — Kelas 6 (${item.paket})`));
+      metaList.forEach(item => {
+        const namaM = normalisasiNamaMapel(item.mapel) || item.paket;
+        opsiMap.set(item.paket, `${namaM} — Kelas 6 (${item.paket})`);
+      });
       getAllowedMapel().forEach(m => {
         const pk = buatKodePaket(m);
         if (!opsiMap.has(pk)) opsiMap.set(pk, `${m} — Kelas 6 (${pk})`);
@@ -950,7 +984,8 @@
       if (currentUser.role === "ADMIN") return true;
       const ampu = parseMapelAmpu(currentUser.mapelAmpu);
       if (ampu.length === 0) return true;
-      return ampu.some(m => m.toLowerCase() === String(mapel).trim().toLowerCase());
+      const normMapel = normalisasiNamaMapel(mapel).toLowerCase();
+      return ampu.some(m => m.toLowerCase() === normMapel);
     }
 
     function isiTabelSesiGuru() {
@@ -964,19 +999,19 @@
     function tambahBarisSesiGuru(data = null) {
       const tbody = document.getElementById("tbodySesiGuru");
       const allowedM = getAllowedMapel();
-      const defM = (data && data.mapel) || allowedM[0];
+      const defM = normalisasiNamaMapel(data && data.mapel) || allowedM[0];
       const defP = buatKodePaket(defM);
       const defT = (data && data.token) || defP.replace("_", "");
       const defS = (data && data.status) || "NONAKTIF";
       const defGuru = (data && data.guruPengampu) || DEFAULT_PENGAMPU_MAPEL[defM] || currentUser.nama;
 
-      const optionsMapel = allowedM.includes(defM) ? allowedM : [defM, ...allowedM];
+      const optionsMapel = allowedM.some(m => m.toLowerCase() === defM.toLowerCase()) ? allowedM : [defM, ...allowedM];
 
       const tr = document.createElement("tr");
       tr.dataset.guru = defGuru;
       tr.innerHTML = `
         <td class="p-2"><span class="px-2.5 py-1 rounded-lg bg-rose-100 text-[#881337] font-extrabold">Kelas 6</span></td>
-        <td class="p-2"><select class="sesi-mapel px-2 py-1.5 border rounded-lg font-bold bg-white">${optionsMapel.map(m => `<option value="${escapeHtml(m)}" ${m === defM ? "selected" : ""}>${escapeHtml(m)}</option>`).join("")}</select></td>
+        <td class="p-2"><select class="sesi-mapel px-2 py-1.5 border rounded-lg font-bold bg-white">${optionsMapel.map(m => `<option value="${escapeHtml(m)}" ${m.toLowerCase() === defM.toLowerCase() ? "selected" : ""}>${escapeHtml(m)}</option>`).join("")}</select></td>
         <td class="p-2"><input type="text" value="${escapeHtml(defP)}" readonly class="sesi-paket w-24 px-2 py-1.5 border rounded-lg font-mono font-bold bg-slate-100 text-slate-700" /></td>
         <td class="p-2"><input type="text" value="${escapeHtml(defT)}" class="sesi-token w-28 px-2 py-1.5 border rounded-lg font-mono font-bold uppercase" /></td>
         <td class="p-2"><select class="sesi-status px-2 py-1.5 border rounded-lg font-bold ${defS === "AKTIF" ? "bg-emerald-50 text-emerald-700" : "bg-white"}"><option value="AKTIF" ${defS === "AKTIF" ? "selected" : ""}>AKTIF</option><option value="NONAKTIF" ${defS === "NONAKTIF" ? "selected" : ""}>NONAKTIF</option></select></td>
@@ -984,10 +1019,11 @@
       `;
       const selM = tr.querySelector(".sesi-mapel"), inpP = tr.querySelector(".sesi-paket"), inpT = tr.querySelector(".sesi-token");
       selM.addEventListener("change", () => {
-        const pk = buatKodePaket(selM.value);
+        const namaM = normalisasiNamaMapel(selM.value);
+        const pk = buatKodePaket(namaM);
         inpP.value = pk;
         inpT.value = pk.replace("_", "");
-        tr.dataset.guru = DEFAULT_PENGAMPU_MAPEL[selM.value] || currentUser.nama;
+        tr.dataset.guru = DEFAULT_PENGAMPU_MAPEL[namaM] || currentUser.nama;
       });
       tbody.appendChild(tr);
     }
@@ -997,7 +1033,7 @@
       btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan...';
       try {
         const sesiList = Array.from(document.querySelectorAll("#tbodySesiGuru tr")).map(tr => {
-          const mapel = tr.querySelector(".sesi-mapel").value.trim();
+          const mapel = normalisasiNamaMapel(tr.querySelector(".sesi-mapel").value.trim());
           return {
             kelas: KELAS_AKTIF,
             mapel,
@@ -2143,9 +2179,10 @@
 
       try {
         const paketTujuan = document.getElementById("uploadPaketNama").value;
+        const mapelTujuan = normalisasiNamaMapel(document.getElementById("uploadSelectMapel").value);
         const res = await callGas({
           action: "uploadSoal",
-          mapel: document.getElementById("uploadSelectMapel").value,
+          mapel: mapelTujuan,
           kelas: KELAS_AKTIF,
           paket: paketTujuan,
           hapusLama: document.getElementById("checkHapusLama").checked,
@@ -2160,7 +2197,7 @@
           if (!Array.from(selFilter.options).some(o => o.value === paketTujuan)) {
             const opt = document.createElement("option");
             opt.value = paketTujuan;
-            opt.textContent = `${document.getElementById("uploadSelectMapel").value} — Kelas 6 (${paketTujuan})`;
+            opt.textContent = `${mapelTujuan} — Kelas 6 (${paketTujuan})`;
             selFilter.appendChild(opt);
           }
           selFilter.value = paketTujuan;
@@ -2182,7 +2219,7 @@
       const ws = wb.addWorksheet("Analisis Nilai Kelas 6");
       const paket = document.getElementById("filterPaketSelect").value || "MTK_6";
       const meta = (dashboardState.daftarPaketMeta || []).find(item => item.paket === paket);
-      const namaMapel = (meta && meta.mapel) ? meta.mapel : paket;
+      const namaMapel = normalisasiNamaMapel((meta && meta.mapel) ? meta.mapel : paket);
       const sesiObj = (dashboardState.semuaSesi || []).find(s => s.paket === paket);
       const namaGuruPengampu = (sesiObj && sesiObj.guruPengampu) ? sesiObj.guruPengampu : (DEFAULT_PENGAMPU_MAPEL[namaMapel] || (currentUser ? currentUser.nama : "Amir Salim, S.Si"));
 
