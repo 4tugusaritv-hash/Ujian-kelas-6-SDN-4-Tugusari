@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]}};</script>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},startup:{typeset:false}};</script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
 html{-webkit-text-size-adjust:100%}
@@ -19,22 +19,22 @@ input,textarea,select{user-select:text;-webkit-user-select:text;font-size:16px}
 .font-judul{font-family:'Fredoka',sans-serif}
 /* Latar animasi kelas 6: langit belajar */
 #bgAnim{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-#bgAnim .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:blob 14s ease-in-out infinite alternate}
+#bgAnim .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:blob 14s ease-in-out infinite alternate;will-change:transform}
 #bgAnim .b1{width:40vmax;height:40vmax;background:#f5b301;top:-12vmax;left:-10vmax}
 #bgAnim .b2{width:34vmax;height:34vmax;background:#c2253b;bottom:-10vmax;right:-8vmax;animation-delay:-6s}
 #bgAnim .big6{position:absolute;right:4%;top:50%;transform:translateY(-50%);font-family:'Fredoka',sans-serif;font-weight:700;font-size:min(60vmin,420px);color:rgba(245,179,1,.09);line-height:1;animation:pulse6 6s ease-in-out infinite;text-shadow:0 0 40px rgba(245,179,1,.15)}
 #bgAnim .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe9a8;animation:twinkle 3s ease-in-out infinite}
-#bgAnim .fl{position:absolute;bottom:-70px;color:#f5b301;opacity:0;font-family:'Fredoka',sans-serif;font-weight:700;animation:naik linear infinite;filter:drop-shadow(0 0 6px rgba(245,179,1,.5))}
+#bgAnim .fl{position:absolute;bottom:-70px;color:#f5b301;opacity:0;font-family:'Fredoka',sans-serif;font-weight:700;animation:naik linear infinite;filter:drop-shadow(0 0 6px rgba(245,179,1,.5));will-change:transform}
 #bgAnim .fl.ic{color:#ffd24d}
 #bgAnim .shoot{position:absolute;top:-10px;width:110px;height:2px;background:linear-gradient(90deg,#ffe9a8,transparent);transform:rotate(35deg);opacity:0;animation:shoot 7s linear infinite}
-#bgAnim .rocket{position:absolute;left:-60px;bottom:8%;font-size:34px;color:#ffd24d;animation:roket 22s linear infinite;filter:drop-shadow(0 0 10px rgba(255,210,77,.7))}
-#bgAnim .awan{position:absolute;font-size:60px;color:rgba(255,255,255,.07);animation:awan linear infinite}
-@keyframes naik{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.45}50%{transform:translate(28px,-60vh) rotate(180deg)}90%{opacity:.3}100%{transform:translate(-20px,-118vh) rotate(360deg);opacity:0}}
+#bgAnim .rocket{position:absolute;left:-60px;bottom:8%;font-size:34px;color:#ffd24d;animation:roket 22s linear infinite;filter:drop-shadow(0 0 10px rgba(255,210,77,.7));will-change:transform}
+#bgAnim .awan{position:absolute;font-size:60px;color:rgba(255,255,255,.07);animation:awan linear infinite;will-change:transform}
+@keyframes naik{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}10%{opacity:.45}50%{transform:translate3d(28px,-60vh,0) rotate(180deg)}90%{opacity:.3}100%{transform:translate3d(-20px,-118vh,0) rotate(360deg);opacity:0}}
 @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.6)}}
-@keyframes shoot{0%{transform:translate(0,0) rotate(35deg);opacity:0}4%{opacity:1}14%{transform:translate(-320px,220px) rotate(35deg);opacity:0}100%{opacity:0}}
-@keyframes roket{0%{transform:translate(0,0) rotate(-40deg)}100%{transform:translate(115vw,-90vh) rotate(-40deg)}}
-@keyframes awan{from{transform:translateX(-120px)}to{transform:translateX(115vw)}}
-@keyframes blob{to{transform:translate(6vmax,5vmax) scale(1.15)}}
+@keyframes shoot{0%{transform:translate3d(0,0,0) rotate(35deg);opacity:0}4%{opacity:1}14%{transform:translate3d(-320px,220px,0) rotate(35deg);opacity:0}100%{opacity:0}}
+@keyframes roket{0%{transform:translate3d(0,0,0) rotate(-40deg)}100%{transform:translate3d(115vw,-90vh,0) rotate(-40deg)}}
+@keyframes awan{from{transform:translate3d(-120px,0,0)}to{transform:translate3d(115vw,0,0)}}
+@keyframes blob{to{transform:translate3d(6vmax,5vmax,0) scale(1.15)}}
 @keyframes pulse6{50%{transform:translateY(-50%) scale(1.06);color:rgba(245,179,1,.15)}}
 @media (prefers-reduced-motion:reduce){#bgAnim *{animation:none!important}}
 .wrap{position:relative;z-index:1}
@@ -121,7 +121,7 @@ const KELAS_SISWA="6";
       <div class="bg-rose-50 border-2 border-maroon rounded-2xl p-3 text-xs text-slate-700 space-y-2">
         <p class="font-extrabold text-maroon"><i class="fa-solid fa-volume-high mr-1"></i>Wajib: Aktifkan Suara HP</p>
         <p>Matikan mode senyap/getar, besarkan volume media sampai penuh, lalu tekan <b>Tes Suara</b>. Hitung berapa kali bunyi "bip", kemudian pilih jumlahnya.</p>
-        <button type="button" onclick="tesSuara()" class="w-full py-2 rounded-xl bg-gold text-maroon font-extrabold"><i class="fa-solid fa-play mr-1"></i>Tes Suara</button>
+        <button type="button" onclick="tesSuara()" class="w-full py-2 rounded-xl bg-gold hover:bg-gold-2 text-maroon font-extrabold transition"><i class="fa-solid fa-play mr-1"></i>Tes Suara</button>
         <div class="grid grid-cols-3 gap-2">
           <button type="button" onclick="cekSuara(2)" class="py-2 rounded-xl bg-white border-2 border-slate-200 font-extrabold">2 kali</button>
           <button type="button" onclick="cekSuara(3)" class="py-2 rounded-xl bg-white border-2 border-slate-200 font-extrabold">3 kali</button>
@@ -175,18 +175,20 @@ const KELAS_SISWA="6";
 <!-- 3. SELESAI -->
 <main id="finishSection" class="hidden flex-1 flex items-center justify-center p-3 sm:p-4">
   <div class="card w-full max-w-lg rounded-3xl p-5 sm:p-8 text-center space-y-4">
-    <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-circle-check"></i></div>
-    <h2 class="font-judul text-xl sm:text-2xl font-bold text-maroon">Jawaban Berhasil Dikumpulkan!</h2>
+    <div id="finishIconWrap" class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-circle-check"></i></div>
+    <h2 id="finishTitle" class="font-judul text-xl sm:text-2xl font-bold text-maroon">Jawaban Berhasil Dikumpulkan!</h2>
     <p id="finishSubText" class="text-sm text-slate-600">Terima kasih telah mengerjakan ujian dengan jujur dan tertib.</p>
     <div id="finishSummaryBox" class="bg-amber-50 border border-gold rounded-2xl p-4 text-left text-xs space-y-2"></div>
-    <button type="button" onclick="kembaliKeHalamanAwal()" class="w-full py-3 rounded-xl bg-maroon hover:bg-maroon-2 text-gold-2 border-b-4 border-gold font-bold text-sm">Kembali ke Halaman Awal</button>
+    <div id="finishActionArea" class="space-y-2">
+      <button type="button" onclick="kembaliKeHalamanAwal()" class="w-full py-3 rounded-xl bg-maroon hover:bg-maroon-2 text-gold-2 border-b-4 border-gold font-bold text-sm">Kembali ke Halaman Awal</button>
+    </div>
   </div>
 </main>
 
 <!-- MODAL PERINGATAN -->
 <div id="modalPeringatan" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
   <div class="bg-white max-w-md w-full rounded-3xl p-6 shadow-2xl border-4 border-gold text-center space-y-3">
-    <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto animate-bounce"><i class="fa-solid fa-volume-high"></i></div>
+    <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto"><i class="fa-solid fa-volume-high"></i></div>
     <h3 class="font-judul text-lg font-bold text-maroon">Peringatan Pengawasan Ujian!</h3>
     <p id="teksPeringatanModal" class="text-sm text-slate-700 font-semibold"></p>
     <button type="button" onclick="tutupModalPeringatan()" class="w-full py-2.5 rounded-xl bg-maroon hover:bg-maroon-2 text-gold-2 font-bold text-sm">Saya Mengerti &amp; Lanjutkan Ujian</button>
@@ -226,15 +228,15 @@ const KELAS_SISWA="6";
   const box=document.getElementById('bgAnim'),hp=window.innerWidth<640;
   const R=(a,b)=>a+Math.random()*(b-a);
   const add=(html,cls,st)=>{const e=document.createElement(cls[0]);e.className=cls[1];e.innerHTML=html;Object.assign(e.style,st);box.appendChild(e);};
-  for(let i=0;i<(hp?35:70);i++)add('',['div','star'],{left:R(0,100)+'%',top:R(0,100)+'%',animationDelay:R(0,3)+'s',animationDuration:R(2,5)+'s'});
-  for(let i=0;i<3;i++)add('',['div','shoot'],{left:R(40,100)+'%',animationDelay:(i*2.5+R(0,2))+'s',animationDuration:R(6,10)+'s'});
+  for(let i=0;i<(hp?24:48);i++)add('',['div','star'],{left:R(0,100)+'%',top:R(0,100)+'%',animationDelay:R(0,3)+'s',animationDuration:R(2,5)+'s'});
+  for(let i=0;i<2;i++)add('',['div','shoot'],{left:R(40,100)+'%',animationDelay:(i*3+R(0,2))+'s',animationDuration:R(7,11)+'s'});
   add('<i class="fa-solid fa-rocket"></i>',['div','rocket'],{});
   for(let i=0;i<3;i++)add('<i class="fa-solid fa-cloud"></i>',['div','awan'],{top:R(5,70)+'%',fontSize:R(50,110)+'px',animationDuration:R(60,110)+'s',animationDelay:(-R(0,80))+'s'});
   const ikon=['book-open','pencil','ruler-combined','calculator','graduation-cap','lightbulb','atom','flask','globe','star','trophy','puzzle-piece','brain','compass-drafting'];
   const sim=['+','−','×','÷','=','π','6','½','%','√','∠','△','x²'];
-  const n=hp?16:30;
+  const n=hp?10:18;
   for(let i=0;i<n;i++){
-    const st={left:R(0,95)+'%',fontSize:R(18,38)+'px',animationDuration:R(16,32)+'s',animationDelay:(-R(0,28))+'s'};
+    const st={left:R(0,95)+'%',fontSize:R(18,36)+'px',animationDuration:R(16,32)+'s',animationDelay:(-R(0,28))+'s'};
     if(i%2===0)add('<i class="fa-solid fa-'+ikon[(i/2|0)%ikon.length]+'"></i>',['span','fl ic'],st);
     else add(sim[(i/2|0)%sim.length],['span','fl'],st);
   }
@@ -302,11 +304,22 @@ window.addEventListener("DOMContentLoaded",()=>{
   }catch(e){localStorage.removeItem(STORAGE_KEY);}}
 });
 
-async function callGasSiswa(payload,maxRetries=3){
+async function callGasSiswa(payload,maxRetries=4){
   let lastErr=null;
   for(let a=1;a<=maxRetries;a++){
-    try{const res=await fetch(DEFAULT_GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});return await res.json();}
-    catch(err){lastErr=err;if(a<maxRetries)await new Promise(r=>setTimeout(r,600+Math.floor(Math.random()*800)));}
+    try{
+      const res=await fetch(DEFAULT_GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+      if(!res.ok)throw new Error("HTTP "+res.status);
+      const data=await res.json();
+      if(data&&data.status==="error"&&/Server Error|lock/i.test(String(data.message||"")))throw new Error(data.message);
+      return data;
+    }catch(err){
+      lastErr=err;
+      if(a<maxRetries){
+        const jeda=a*900+Math.floor(Math.random()*900);
+        await new Promise(r=>setTimeout(r,jeda));
+      }
+    }
   }
   throw lastErr;
 }
@@ -327,11 +340,20 @@ document.getElementById("formMulaiUjian").addEventListener("submit",async(e)=>{
     const soal=(res.soalList||[]).map(q=>{let t=String(q.tipe||"PG").trim().toUpperCase();if(t==="URAIAN"||t==="ESAI")t="ESSAY";return{...q,tipe:t};});
     ujianState={aktif:true,namaSiswa,kelas:KELAS_SISWA,paket:res.sesi.paket,mapel:res.sesi.mapel,guruPengampu:res.sesi.guruPengampu||"",durasiMenit,
       maxCurang:Number(res.pengaturan.maxCurang)||25,endTime:Date.now()+durasiMenit*60000,soalList:soal,jawaban:{},ragu:{},pelanggaran:0,logCurang:[]};
-    simpanLokal();aktifkanModeUjian();
-  }catch(err){keluarLayarPenuh();alert("Gagal terhubung ke server ujian. Periksa jaringan internet Anda.");resetBtn();}
+    simpanLokalSegera();aktifkanModeUjian();
+  }catch(err){keluarLayarPenuh();alert("Server sedang sibuk atau jaringan tersendat. Coba tekan Mulai lagi.");resetBtn();}
 });
 
-function simpanLokal(){if(ujianState)localStorage.setItem(STORAGE_KEY,JSON.stringify(ujianState));}
+let saveDebounce=null;
+function simpanLokal(){
+  if(!ujianState)return;
+  if(saveDebounce)clearTimeout(saveDebounce);
+  saveDebounce=setTimeout(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(ujianState));}catch(e){}},120);
+}
+function simpanLokalSegera(){
+  if(saveDebounce){clearTimeout(saveDebounce);saveDebounce=null;}
+  if(ujianState){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(ujianState));}catch(e){}}
+}
 
 function aktifkanModeUjian(){
   document.getElementById("linkPortalGuru").classList.add("hidden");
@@ -341,7 +363,7 @@ function aktifkanModeUjian(){
   document.getElementById("subHeaderInfo").textContent=`${ujianState.mapel} • Peserta: ${ujianState.namaSiswa} (Kelas 6)`;
   document.getElementById("infoMapelGuru").textContent=`${ujianState.mapel} (${ujianState.paket})`;
   document.getElementById("maxPelanggaran").textContent=ujianState.maxCurang;
-  updateTampilanPelanggaran();mulaiTimerUjian();pasangAntiCurang();pindahSoal(0);
+  updateTampilanPelanggaran();mulaiTimerUjian();pasangAntiCurang();renderSoal(0);
   if(mintaLayarPenuh&&!sedangLayarPenuh())document.getElementById("layarKunci").classList.remove("hidden");
 }
 
@@ -361,18 +383,19 @@ function mulaiTimerUjian(){
 function pasangAntiCurang(){
   if(antiCurangTerpasang)return;antiCurangTerpasang=true;
   const aktif=()=>ujianState&&ujianState.aktif&&!isSubmitting;
-  document.addEventListener("contextmenu",e=>{if(ujianState&&ujianState.aktif)e.preventDefault();});
-  document.addEventListener("keydown",e=>{if(ujianState&&ujianState.aktif&&(e.ctrlKey||e.metaKey)&&["c","x","u","s","p"].includes(e.key.toLowerCase()))e.preventDefault();});
+  document.addEventListener("contextmenu",e=>{if(aktif())e.preventDefault();});
+  document.addEventListener("keydown",e=>{if(aktif()&&(e.ctrlKey||e.metaKey)&&["c","x","u","s","p"].includes(e.key.toLowerCase()))e.preventDefault();});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&aktif())catatPelanggaran("Berpindah tab / meminimalkan browser");});
   window.addEventListener("blur",()=>{if(aktif())catatPelanggaran("Keluar dari jendela fokus ujian");});
 }
 
 function catatPelanggaran(alasan){
+  if(!ujianState||!ujianState.aktif||isSubmitting)return;
   const now=Date.now();if(now-lastViolationTs<1500)return;lastViolationTs=now;
   bunyikanAlarmPelanggaran();
   ujianState.pelanggaran+=1;
   const w=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  ujianState.logCurang.push(`[${w}] ${alasan}`);simpanLokal();updateTampilanPelanggaran();
+  ujianState.logCurang.push(`[${w}] ${alasan}`);simpanLokalSegera();updateTampilanPelanggaran();
   if(ujianState.pelanggaran>=ujianState.maxCurang){kirimJawabanKeServer(`Melebihi Batas Pelanggaran (${ujianState.pelanggaran}x)`);return;}
   const sisa=ujianState.maxCurang-ujianState.pelanggaran;
   document.getElementById("teksPeringatanModal").innerHTML=`Sistem mendeteksi aktivitas: <b>${alasan}</b>.<br/>Pelanggaran tercatat: <b>${ujianState.pelanggaran} dari ${ujianState.maxCurang}</b> (sisa toleransi ${sisa}x sebelum dikumpulkan otomatis).`;
@@ -396,6 +419,10 @@ function getHurufOpsiTersedia(q){const d=["A","B","C"];if(q&&q.opsi&&String(q.op
 
 function pindahSoal(idx){
   if(!ujianState||idx<0||idx>=ujianState.soalList.length)return;
+  renderSoal(idx);
+}
+
+function renderSoal(idx){
   indexSoalAktif=idx;
   const q=ujianState.soalList[idx],tipe=String(q.tipe||"PG").trim().toUpperCase(),info=getLabelBagian(tipe);
   const badge=document.getElementById("badgeBagianSoal");
@@ -425,9 +452,19 @@ function pindahSoal(idx){
       <textarea rows="3" placeholder="Ketik jawabanmu di sini..." oninput="isiJawabanTeks('${q.id}',this.value)" class="w-full p-3.5 border-2 border-amber-300 rounded-2xl text-sm font-bold text-slate-800 focus:border-maroon focus:outline-none">${escapeHtml(jwb)}</textarea>`;
   }
 
-  document.getElementById("btnPrevSoal").disabled=idx===0;
+  updateTombolAksiSoal();
+  renderNavigasiNomor();
+  if(window.MathJax&&MathJax.typesetPromise&&/\$|\\\(|\\\[/.test((q.pertanyaanHTML||"")+(q.opsi?Object.values(q.opsi).join(""):""))){
+    MathJax.typesetPromise([wT,wJ]).catch(()=>{});
+  }
+}
+
+function updateTombolAksiSoal(){
+  const q=ujianState.soalList[indexSoalAktif];
+  if(!q)return;
+  document.getElementById("btnPrevSoal").disabled=indexSoalAktif===0;
   const bn=document.getElementById("btnNextSoal");
-  if(idx===ujianState.soalList.length-1){
+  if(indexSoalAktif===ujianState.soalList.length-1){
     bn.innerHTML='<i class="fa-solid fa-check mr-1"></i> Selesai';bn.onclick=()=>konfirmasiSubmitUjian(false);
     bn.className="px-3 sm:px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow";
   }else{
@@ -437,17 +474,20 @@ function pindahSoal(idx){
   document.getElementById("btnRaguSoal").className=ujianState.ragu[q.id]
     ?"px-3 sm:px-4 py-2.5 rounded-xl bg-gold text-maroon text-xs font-extrabold border border-amber-500 shadow-sm"
     :"px-3 sm:px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold border border-amber-300";
-  renderNavigasiNomor();
-  if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([wT,wJ]).catch(()=>{});
 }
 
-function pilihOpsiPG(id,h){ujianState.jawaban[id]=h;simpanLokal();pindahSoal(indexSoalAktif);}
+function pilihOpsiPG(id,h){
+  ujianState.jawaban[id]=h;
+  simpanLokal();
+  renderSoal(indexSoalAktif);
+}
 function toggleOpsiPGK(id,h){
   const s=new Set(String(ujianState.jawaban[id]||"").split(",").map(x=>x.trim().toUpperCase()).filter(Boolean));
   s.has(h)?s.delete(h):s.add(h);
   const r=["A","B","C","D"].filter(x=>s.has(x)).join(",");
   r?ujianState.jawaban[id]=r:delete ujianState.jawaban[id];
-  simpanLokal();pindahSoal(indexSoalAktif);
+  simpanLokal();
+  renderSoal(indexSoalAktif);
 }
 function isiJawabanTeks(id,v){
   if(v&&v.trim().length>0)ujianState.jawaban[id]=v;else delete ujianState.jawaban[id];
@@ -456,7 +496,7 @@ function isiJawabanTeks(id,v){
 function toggleRaguSoal(){
   const q=ujianState.soalList[indexSoalAktif];if(!q)return;
   ujianState.ragu[q.id]?delete ujianState.ragu[q.id]:ujianState.ragu[q.id]=true;
-  simpanLokal();pindahSoal(indexSoalAktif);
+  simpanLokal();updateTombolAksiSoal();renderNavigasiNomor();
 }
 
 function renderNavigasiNomor(){
@@ -480,6 +520,7 @@ function renderNavigasiNomor(){
 }
 
 function konfirmasiSubmitUjian(otomatis){
+  if(!ujianState||!ujianState.aktif||isSubmitting)return;
   if(otomatis){kirimJawabanKeServer("Otomatis");return;}
   const total=ujianState.soalList.length;
   const done=ujianState.soalList.filter(q=>String(ujianState.jawaban[q.id]||"").trim()!=="").length;
@@ -491,20 +532,38 @@ function konfirmasiSubmitUjian(otomatis){
 
 async function kirimJawabanKeServer(alasan){
   if(isSubmitting||!ujianState)return;
-  isSubmitting=true;ujianState.aktif=false;
-  if(timerInterval)clearInterval(timerInterval);
+  isSubmitting=true;
+  ujianState.aktif=false;
+  simpanLokalSegera();
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
   document.getElementById("modalPeringatan").classList.add("hidden");
   document.getElementById("modalKirim").classList.add("hidden");
   keluarLayarPenuh();
   document.getElementById("examSection").classList.add("hidden");
   document.getElementById("examTopStatus").classList.add("hidden");
   document.getElementById("finishSection").classList.remove("hidden");
+
   const box=document.getElementById("finishSummaryBox");
+  const act=document.getElementById("finishActionArea");
   box.innerHTML=`<p class="text-center font-bold text-maroon py-4"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Sedang mengirim dan memeriksa jawaban...</p>`;
+  act.classList.add("hidden");
+
+  if(/Waktu Habis/.test(alasan))await new Promise(r=>setTimeout(r,Math.random()*6000));
+
   try{
-    const res=await callGasSiswa({action:"submitUjian",namaSiswa:ujianState.namaSiswa,kelas:KELAS_SISWA,paket:ujianState.paket,jawaban:ujianState.jawaban,pelanggaran:ujianState.pelanggaran,logCurang:ujianState.logCurang,alasanSubmit:alasan});
-    localStorage.removeItem(STORAGE_KEY);
+    const res=await callGasSiswa({
+      action:"submitUjian",
+      namaSiswa:ujianState.namaSiswa,
+      kelas:KELAS_SISWA,
+      paket:ujianState.paket,
+      jawaban:ujianState.jawaban,
+      pelanggaran:ujianState.pelanggaran,
+      logCurang:ujianState.logCurang,
+      alasanSubmit:alasan
+    },6);
     if(res.status==="success"){
+      localStorage.removeItem(STORAGE_KEY);
+      act.classList.remove("hidden");
       box.innerHTML=`
         <div class="flex justify-between gap-2"><span class="text-slate-500">Nama Peserta:</span><b class="text-right">${escapeHtml(ujianState.namaSiswa)}</b></div>
         <div class="flex justify-between gap-2"><span class="text-slate-500">Mata Pelajaran:</span><b class="text-right">${escapeHtml(ujianState.mapel)} (Kelas 6)</b></div>
@@ -513,10 +572,20 @@ async function kirimJawabanKeServer(alasan){
         <hr class="border-gold/60 my-1" />
         <div class="p-3 rounded-xl bg-white border border-gold text-center text-sm font-bold text-maroon">Hebat, kamu sudah menyelesaikan ujian! Setiap usaha yang jujur membuatmu semakin pintar. Terus rajin belajar, berdoa, dan percaya pada dirimu sendiri. Kamu pasti bisa!</div>`;
     }else{
-      box.innerHTML=`<p class="text-red-600 font-bold">${escapeHtml(res.message||"Terjadi kendala saat menyimpan.")}</p>`;
+      ujianState.aktif=true;
+      simpanLokalSegera();
+      isSubmitting=false;
+      act.classList.remove("hidden");
+      box.innerHTML=`<p class="text-red-600 font-bold">${escapeHtml(res.message||"Terjadi kendala saat menyimpan.")}</p>
+        <button type="button" onclick="kirimJawabanKeServer('${escapeHtml(alasan)}')" class="mt-2 w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs"><i class="fa-solid fa-rotate mr-1"></i> Coba Kirim Ulang Sekarang</button>`;
     }
   }catch(err){
-    box.innerHTML=`<p class="text-red-600 font-bold">Gagal mengirim jawaban karena koneksi terputus. Jangan tutup halaman ini, muat ulang halaman untuk mengirim ulang.</p>`;
+    ujianState.aktif=true;
+    simpanLokalSegera();
+    isSubmitting=false;
+    act.classList.remove("hidden");
+    box.innerHTML=`<p class="text-red-600 font-bold">Gagal mengirim jawaban karena koneksi terputus. Jawabanmu masih tersimpan aman di perangkat ini.</p>
+      <button type="button" onclick="kirimJawabanKeServer('${escapeHtml(alasan)}')" class="mt-2 w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs"><i class="fa-solid fa-rotate mr-1"></i> Coba Kirim Ulang Sekarang</button>`;
   }
 }
 function kembaliKeHalamanAwal(){localStorage.removeItem(STORAGE_KEY);location.reload();}
