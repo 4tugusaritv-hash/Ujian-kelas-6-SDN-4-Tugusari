@@ -533,8 +533,8 @@ function konfirmasiSubmitUjian(otomatis){
 async function kirimJawabanKeServer(alasan){
   if(isSubmitting||!ujianState)return;
   isSubmitting=true;
-  ujianState.aktif=false;
   simpanLokalSegera();
+  ujianState.aktif=false;
   if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
   document.getElementById("modalPeringatan").classList.add("hidden");
   document.getElementById("modalKirim").classList.add("hidden");
@@ -575,7 +575,6 @@ async function kirimJawabanKeServer(alasan){
       ujianState.aktif=true;
       simpanLokalSegera();
       isSubmitting=false;
-      act.classList.remove("hidden");
       box.innerHTML=`<p class="text-red-600 font-bold">${escapeHtml(res.message||"Terjadi kendala saat menyimpan.")}</p>
         <button type="button" onclick="kirimJawabanKeServer('${escapeHtml(alasan)}')" class="mt-2 w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs"><i class="fa-solid fa-rotate mr-1"></i> Coba Kirim Ulang Sekarang</button>`;
     }
@@ -583,7 +582,6 @@ async function kirimJawabanKeServer(alasan){
     ujianState.aktif=true;
     simpanLokalSegera();
     isSubmitting=false;
-    act.classList.remove("hidden");
     box.innerHTML=`<p class="text-red-600 font-bold">Gagal mengirim jawaban karena koneksi terputus. Jawabanmu masih tersimpan aman di perangkat ini.</p>
       <button type="button" onclick="kirimJawabanKeServer('${escapeHtml(alasan)}')" class="mt-2 w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs"><i class="fa-solid fa-rotate mr-1"></i> Coba Kirim Ulang Sekarang</button>`;
   }
