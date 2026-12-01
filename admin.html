@@ -554,6 +554,7 @@
     let currentUser = null;
     let dashboardState = { pengaturan: {}, semuaSesi: [], daftarPaketMeta: [], bankSoal: [], hasilUjian: [], daftarGuru: [] };
     let parsedSoalList = [];
+    let paketDimuat = ""; // paket asal soal yang dimuat dari server
     let currentMatriksCache = null;
     let lastLoadedPaket = "";
 
@@ -670,6 +671,11 @@
       const mapel = normalisasiNamaMapel(document.getElementById("uploadSelectMapel").value);
       const pk = buatKodePaket(mapel);
       document.getElementById("uploadPaketNama").value = pk;
+      if (paketDimuat && paketDimuat !== pk) {
+        paketDimuat = "";
+        parsedSoalList = [];
+        renderPreviewSoal();
+      }
       const meta = (dashboardState.daftarPaketMeta || []).find(item => item.paket === pk);
       if (meta) {
         setPresetBobot(meta.bobotPG ?? 50, meta.bobotIsian ?? 20, meta.bobotEssay ?? 30);
@@ -738,10 +744,15 @@
           return;
         }
         const rows = res.bankSoal || [];
+        if (document.getElementById("uploadPaketNama").value !== paket) return; // mapel sudah diganti
+        paketDimuat = "";
+        parsedSoalList = [];
+        renderPreviewSoal();
         if (rows.length === 0) {
           alert(`Belum ada soal tersimpan untuk paket ${paket}.`);
           return;
         }
+        paketDimuat = paket;
         parsedSoalList = rows.map((r, i) => {
           const t = String(r[2] || "PG").trim().toUpperCase();
           return {
@@ -1326,6 +1337,12 @@
 
     async function simpanKoreksiSiswa(sIdx) {
       const sw = currentMatriksCache.siswaRows[sIdx];
+      // Tolak bila soal sudah diganti: server akan menghitung ulang dengan ID baru dan nilai lama hilang
+      const idSekarang = new Set((dashboardState.bankSoal || []).map(r => String(r[0]).trim()));
+      if (Object.keys(sw.skorButir).some(id => !idSekarang.has(id))) {
+        alert(`Skor ${sw.nama} TIDAK disimpan.\n\nSoal paket ini sudah diganti sejak siswa mengerjakan (atau data soal belum termuat). Jika disimpan, nilai lamanya bisa menjadi 0.\n\nTekan Refresh. Jika pesan ini tetap muncul, koreksi di luar sistem.`);
+        return;
+      }
       const btn = document.getElementById(`btnSimpanKoreksi_${sIdx}`);
       btn.disabled = true; btn.textContent = "Menyimpan...";
       try {
@@ -1343,6 +1360,7 @@
       try {
         const arrayBuffer = await file.arrayBuffer();
         const result = await mammoth.convertToHtml({ arrayBuffer });
+        paketDimuat = "";
         parsedSoalList = parseHtmlNaskahDinas(result.value);
         await kompresSemuaGambarDalamSoalList(parsedSoalList);
         renderPreviewSoal();
@@ -2173,6 +2191,25 @@
         }
       }
 
+      // Batas Google Sheets: 50.000 karakter per sel
+      const kepanjangan = [];
+      parsedSoalList.forEach(s => ["pertanyaanHTML", "opsiA", "opsiB", "opsiC", "opsiD"].forEach(k => {
+        const n = String(s[k] || "").length;
+        if (n > 49000) kepanjangan.push(`No. ${s.noLabel} (${s.tipe}, ${k}): ${n} karakter`);
+      }));
+      if (kepanjangan.length > 0) {
+        alert("Belum disimpan. Bagian berikut terlalu panjang untuk satu sel database:\n\n" + kepanjangan.join("\n") + "\n\nPendekkan cerita atau perkecil gambarnya.");
+        return;
+      }
+      // Konfirmasi tujuan simpan agar soal mapel lain tidak tertimpa
+      const tujuan = document.getElementById("uploadPaketNama").value;
+      const cuplikan = document.createElement("div");
+      cuplikan.innerHTML = String(parsedSoalList[0].pertanyaanHTML || "").replace(/<img[^>]*>/gi, " [gambar] ").replace(/<br\s*\/?>/gi, " ");
+      let tanya = `SIMPAN KE: ${document.getElementById("uploadSelectMapel").value} (${tujuan})\nJumlah: ${parsedSoalList.length} soal\n\nSoal pertama:\n"${cuplikan.textContent.trim().slice(0, 160)}"`;
+      if (document.getElementById("checkHapusLama").checked) tanya += `\n\nSemua soal lama ${tujuan} akan DIHAPUS.`;
+      if (lastLoadedPaket === tujuan && (dashboardState.hasilUjian || []).length > 0) tanya += `\n\nPERHATIAN: sudah ada ${dashboardState.hasilUjian.length} hasil ujian siswa untuk paket ini. Menyimpan ulang membuat ID soal baru, sehingga koreksi jawaban mereka tidak cocok lagi.`;
+      if (!confirm(tanya + "\n\nLanjutkan?")) return;
+
       const btn = document.getElementById("btnSimpanBankSoal");
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Mengunggah ke Bank Soal...';
@@ -2344,6 +2381,8 @@
     if (mapel) {
       document.getElementById("uploadSelectMapel").value = mapel;
       updateKodePaketOtomatis();
+      muatDataDashboard(false);
+      return;
     }
     filterAsli();
   };
